@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Плейлисты</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: white; border-radius: 15px; padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { color: #667eea; }
+        .back-btn { padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 8px; }
+        .add-btn { padding: 10px 20px; background: #2ed573; color: white; text-decoration: none; border-radius: 8px; margin-left: 10px; }
+        table { width: 100%; background: white; border-radius: 15px; overflow: hidden; }
+        th { background: #667eea; color: white; padding: 15px; text-align: left; }
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; }
+        .edit-btn { background: #667eea; color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none; }
+        .delete-btn { background: #ff4757; color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none; margin-left: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Плейлисты</h1>
+            <div>
+                <a href="/" class="back-btn">На главную</a>
+                <a href="/playlists/add" class="add-btn">Добавить</a>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Название</th><th>Владелец</th><th>Действия</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="playlist : ${playlists}">
+                    <td th:text="${playlist.id}">1</td>
+                    <td th:text="${playlist.title}">Плейлист</td>
+                    <td th:text="${playlist.user != null ? playlist.user.username : ''}"></td>
+                    <td>
+                        <a th:href="@{/playlists/edit/{id}(id=${playlist.id})}" class="edit-btn">Изменить</a>
+                        <a th:href="@{/playlists/delete/{id}(id=${playlist.id})}" class="delete-btn" onclick="return confirm('Удалить?')">Удалить</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Форма пользователя</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .back-btn { display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 8px; margin-bottom: 20px; }
+        .form-card { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        button { background: #667eea; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; }
+        h1 { color: #667eea; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/users" class="back-btn">Назад</a>
+        <div class="form-card">
+            <h1 th:text="${user.id != null} ? 'Редактировать' : 'Добавить'">Форма</h1>
+            <form th:action="${user.id != null} ? '/users/edit/' + ${user.id} : '/users/add'" method="post">
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" name="username" th:value="${user.username}" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" th:value="${user.email}" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" name="passwordHash" th:value="${user.passwordHash}">
+                </div>
+                <div class="form-group">
+                    <label>Роль</label>
+                    <select name="roleId">
+                        <option th:each="role : ${roles}" 
+                                th:value="${role.id}" 
+                                th:text="${role.name}"
+                                th:selected="${user.role != null and user.role.id == role.id}">
+                        </option>
+                    </select>
+                </div>
+                <button type="submit">Сохранить</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>ВидеоХост</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f9f9f9; color: #333; }
+        
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .logo { font-size: 24px; font-weight: 900; color: #ff3333; letter-spacing: 1px; }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a { text-decoration: none; color: #555; margin-left: 25px; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: #667eea; }
+        
+        .hero { margin: 20px 40px; background: linear-gradient(135deg, #7e22ce 0%, #2563eb 100%); border-radius: 15px; padding: 80px 20px; text-align: center; color: white; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3); }
+        .hero h1 { font-size: 42px; margin-bottom: 15px; font-weight: 800; }
+        
+        .container { max-width: 1400px; margin: 40px auto; padding: 0 20px; }
+        .section-title { font-size: 28px; font-weight: 700; margin-bottom: 30px; text-align: center; }
+        
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .video-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s; text-decoration: none; color: inherit; display: block; }
+        .video-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .video-thumbnail { width: 100%; height: 160px; background: #2a2a2a; display: flex; align-items: center; justify-content: center; color: #555; font-size: 50px; }
+        .video-info { padding: 15px; }
+        .video-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .video-meta { font-size: 13px; color: #888; }
+        
+        .footer { background: #222; color: #aaa; text-align: center; padding: 30px; margin-top: 60px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">ВидеоХост</div>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/videos">Видео</a>
+            <a href="/categories">Категории</a>
+            <a href="/comments">Комментарии</a>
+            <a href="/subscriptions">Подписки</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/admin" style="color: #ff4757; font-weight: bold;">Админ-панель</a>
+            <a sec:authorize="!isAuthenticated()" href="/login" style="background: #667eea; color: white; padding: 8px 15px; border-radius: 5px;">Войти</a>
+            <a sec:authorize="isAuthenticated()" href="/logout" style="background: #ff4757; color: white; padding: 8px 15px; border-radius: 5px;">Выйти</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Смотри видео онлайн бесплатно</h1>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Популярные видео</h2>
+        
+        <div class="video-grid" th:if="${not #lists.isEmpty(videos)}">
+            <a th:each="video : ${videos}" th:href="@{/videos/view/{id}(id=${video.id})}" class="video-card">
+                <div class="video-thumbnail">🎬</div>
+                <div class="video-info">
+                    <div class="video-title" th:text="${video.title}">Название видео</div>
+                    <div class="video-meta">
+                        👁 <span th:text="${video.viewsCount != null ? video.viewsCount : 0}">0</span> просмотров
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div th:if="${#lists.isEmpty(videos)}" style="text-align: center; padding: 50px; background: white; border-radius: 15px; color: #888;">
+            Пока нет добавленных видео.
+        </div>
+    </div>
+
+    <footer class="footer">
+        &copy; 2026 ВидеоХост. Все права защищены.
+    </footer>
+
+</body>
+</html>

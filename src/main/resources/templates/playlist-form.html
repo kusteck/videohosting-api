@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Форма плейлиста</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .back-btn { display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 8px; margin-bottom: 20px; }
+        .form-card { background: white; border-radius: 15px; padding: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        button { background: #667eea; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; }
+        h1 { color: #667eea; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/playlists" class="back-btn">Назад</a>
+        <div class="form-card">
+            <h1 th:text="${playlist.id != null} ? 'Редактировать' : 'Добавить'">Плейлист</h1>
+            <form th:action="${playlist.id != null} ? '/playlists/edit/' + ${playlist.id} : '/playlists/add'" method="post">
+                <div class="form-group">
+                    <label>Название</label>
+                    <input type="text" name="title" th:value="${playlist.title}" required>
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <input type="text" name="description" th:value="${playlist.description}">
+                </div>
+                <div class="form-group" th:if="${playlist.id == null}">
+                    <label>Владелец</label>
+                    <select name="userId" required>
+                        <option value="">Выберите владельца</option>
+                        <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.username}"></option>
+                    </select>
+                </div>
+                <button type="submit">Сохранить</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

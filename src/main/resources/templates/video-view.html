@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${video != null ? video.title : 'Видео'}">Видео</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a1a; color: white; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .back-btn { display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 8px; margin-bottom: 20px; }
+        .video-wrapper { background: #000; border-radius: 15px; overflow: hidden; margin-bottom: 20px; }
+        video, iframe { width: 100%; display: block; }
+        .video-info { background: #2a2a2a; border-radius: 15px; padding: 25px; margin-bottom: 20px; }
+        .video-info h1 { color: #667eea; margin-bottom: 15px; }
+        .video-info p { color: #ccc; line-height: 1.6; margin-bottom: 15px; }
+        .meta { color: #999; font-size: 0.9em; margin-bottom: 20px; }
+        
+        .actions { display: flex; gap: 15px; align-items: center; padding-top: 20px; border-top: 1px solid #444; }
+        .like-form { margin: 0; }
+        .btn-like { padding: 10px 25px; background: #2ed573; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: bold; }
+        .btn-dislike { padding: 10px 25px; background: #ff4757; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: bold; }
+        
+        .comments-section { background: #2a2a2a; border-radius: 15px; padding: 25px; }
+        .comments-section h2 { font-size: 20px; margin-bottom: 20px; color: #fff; }
+        .comment-form { display: flex; gap: 10px; margin-bottom: 20px; }
+        .comment-form input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: white; outline: none; }
+        .comment-form button { padding: 12px 20px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        .comment-list { display: flex; flex-direction: column; gap: 15px; }
+        .comment-item { background: #1a1a1a; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea; }
+        .comment-author { font-weight: bold; color: #667eea; margin-bottom: 5px; font-size: 14px; }
+        .comment-text { color: #ddd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/videos" class="back-btn">← Назад к видео</a>
+
+        <div th:if="${video != null}">
+            <div class="video-wrapper">
+                <iframe th:if="${video.videoUrl != null and video.videoUrl.contains('embed')}" th:src="${video.videoUrl}" height="500" frameborder="0" allowfullscreen></iframe>
+                <video th:if="${video.videoUrl != null and !video.videoUrl.contains('embed')}" controls autoplay>
+                    <source th:src="${video.videoUrl}" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="video-info">
+                <h1 th:text="${video.title}">Название</h1>
+                <p th:text="${video.description}">Описание</p>
+                <div class="meta">👁 Просмотров: <span th:text="${video.viewsCount != null ? video.viewsCount : 0}">0</span></div>
+                
+                <div class="actions">
+                    <form th:if="${#authorization.expression('isAuthenticated()')}" th:action="@{/likes/video/{id}(id=${video.id})}" method="post" class="like-form">
+                        <input type="hidden" name="likeType" value="1" />
+                        <button type="submit" class="btn-like">👍 <span th:text="${likesCount}">0</span></button>
+                    </form>
+                    <div th:unless="${#authorization.expression('isAuthenticated()')}" class="btn-like">👍 <span th:text="${likesCount}">0</span></div>
+
+                    <form th:if="${#authorization.expression('isAuthenticated()')}" th:action="@{/likes/video/{id}(id=${video.id})}" method="post" class="like-form">
+                        <input type="hidden" name="likeType" value="0" />
+                        <button type="submit" class="btn-dislike">👎 <span th:text="${dislikesCount}">0</span></button>
+                    </form>
+                    <div th:unless="${#authorization.expression('isAuthenticated()')}" class="btn-dislike">👎 <span th:text="${dislikesCount}">0</span></div>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h2>Комментарии</h2>
+                
+                <form th:if="${#authorization.expression('isAuthenticated()')}" th:action="@{/comments/add}" method="post" class="comment-form">
+                    <input type="hidden" name="videoId" th:value="${video.id}" />
+                    <input type="text" name="content" placeholder="Напишите комментарий..." required />
+                    <button type="submit">Отправить</button>
+                </form>
+                <div th:unless="${#authorization.expression('isAuthenticated()')}" style="color: #888; margin-bottom: 20px;">
+                    Войдите, чтобы оставить комментарий.
+                </div>
+
+                <div class="comment-list" th:if="${not #lists.isEmpty(comments)}">
+                    <div class="comment-item" th:each="c : ${comments}">
+                        <div class="comment-author">
+                            <span th:each="u : ${users}" th:if="${u.id == c.userId}" th:text="${u.username}"></span>
+                        </div>
+                        <div class="comment-text" th:text="${c.content}">Текст</div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(comments)}" style="color: #888;">Пока нет комментариев. Будьте первым!</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

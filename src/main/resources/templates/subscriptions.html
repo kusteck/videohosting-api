@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Подписки</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        
+        .header { background: white; border-radius: 15px; padding: 20px 30px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .header h1 { color: #333; font-size: 24px; }
+        .back-btn { background: #667eea; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 500; }
+        
+        .panel { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .form-inline { display: flex; gap: 10px; align-items: center; }
+        select { padding: 10px; border-radius: 8px; border: 1px solid #ddd; outline: none; flex: 1; }
+        button { padding: 10px 20px; background: #2ed573; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #f8f9fa; color: #555; padding: 15px; text-align: left; border-bottom: 2px solid #eee; }
+        td { padding: 15px; border-bottom: 1px solid #eee; }
+        .btn-delete { background: #ff4757; color: white; padding: 6px 12px; border-radius: 5px; text-decoration: none; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Подписки на каналы</h1>
+            <a href="/" class="back-btn">На главную</a>
+        </div>
+
+        <div class="panel">
+            <h3>Оформить подписку</h3>
+            <form action="/subscriptions/add" method="post" class="form-inline" style="margin-top: 15px;">
+                <select name="channelId" required>
+                    <option value="">Выберите пользователя</option>
+                    <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.username}"></option>
+                </select>
+                <button type="submit">Подписаться</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h3>Активные подписки</h3>
+            <table th:if="${not #lists.isEmpty(subscriptions)}">
+                <thead>
+                    <tr>
+                        <th>Кто</th>
+                        <th>На кого</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="sub : ${subscriptions}">
+                        <td>
+                            <span th:each="u : ${users}" th:if="${u.id == sub.subscriberId}" th:text="${u.username}"></span>
+                        </td>
+                        <td>
+                            <span th:each="u : ${users}" th:if="${u.id == sub.channelId}" th:text="${u.username}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/subscriptions/delete/{id}(id=${sub.id})}" class="btn-delete" onclick="return confirm('Отменить подписку?')">Отписаться</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${#lists.isEmpty(subscriptions)}" style="color: #888; margin-top: 15px;">Подписок пока нет.</div>
+        </div>
+    </div>
+</body>
+</html>
